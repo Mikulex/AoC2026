@@ -27,7 +27,8 @@ func main() {
 		panic(err)
 	}
 
-	sum := 0
+	sum_1 := 0
+	sum_2 := 0
 	// grid
 	for y, line := range grid {
 		for x, c := range line {
@@ -35,13 +36,29 @@ func main() {
 				continue
 			}
 			//top leftcorner
-			for size := 1; x+size < len(line); size++ {
-				if y+size >= len(line) || grid[y][x+size] != "#" || grid[y+size][x] != "#" || grid[y+size][x+size] != "#" {
-					continue
+			for offx := 1; x+offx < len(line); offx++ {
+				for offy := 0; y+offy < len(line); offy++ {
+					if y+offx+offy >= len(line) ||
+						y+offx >= len(line) ||
+						y+offy >= len(line) ||
+						x-offy < 0 {
+						continue
+					}
+
+					if grid[y+offy][x+offx] == "#" &&
+						grid[y+offx][x-offy] == "#" &&
+						grid[y+offx+offy][x+offx-offy] == "#" {
+						if(offy == 0) {
+							sum_1 += 1
+						}
+						sum_2 += 1
+					}
 				}
-				sum += 1
 			}
 		}
 	}
-	fmt.Println(sum)
+	fmt.Println(sum_1)
+	fmt.Println(sum_2)
+
 }
+
