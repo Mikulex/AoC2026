@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 )
 
 func main() {
@@ -24,39 +25,38 @@ func main() {
 	if err := scanner.Err(); err != nil {
 		panic(err)
 	}
+
 	sum := 0
+	for _, l := range lines {
+		sum += solve(l)
+	}
+	fmt.Println(sum)
+	fmt.Println(solve(strings.Join(lines, "")))
+}
 
-	for _, code_s := range lines {
-		//window size
-		code := []rune(code_s)
-		found := false
-		for wsize := 1; wsize < len(code) && !found; wsize++ {
-			pattern := []rune(code[:wsize])
-			valid := true
+func solve(s string) int {
+	//window size
+	code := []rune(s)
+	for wsize := 1; wsize < len(code); wsize++ {
+		pattern := []rune(code[:wsize])
+		valid := true
 
-		pattern_check:
-			for i := range len(pattern) { // offset size
-				letter := '?'
-				for off := i; off < len(code); off += len(pattern) {
-					if letter == '?' {
-						letter = code[off]
-					}
-					if letter != '?' && code[off] != '?' && letter != code[off] {
-						valid = false
-						break pattern_check
-					}
+	pattern_check:
+		for i := range len(pattern) { // offset size
+			letter := '?'
+			for off := i; off < len(code); off += len(pattern) {
+				if letter == '?' {
+					letter = code[off]
+				}
+				if letter != '?' && code[off] != '?' && letter != code[off] {
+					valid = false
+					break pattern_check
 				}
 			}
-			if valid {
-				sum += wsize
-				fmt.Println(string(code), string(pattern), wsize)
-				found = true
-			}
-		} //wsize
-		if !found {
-			sum += len(code_s)
-			println(code_s, code_s, len(code_s))
 		}
-	} //lines
-	fmt.Println(sum)
+		if valid {
+			return wsize
+		}
+	} //wsize
+	return len(s)
 }
