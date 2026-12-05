@@ -1,11 +1,7 @@
 package main
 
 import (
-	"fmt"
-	"os"
-	"path/filepath"
-	"runtime"
-	"slices"
+	"aoc2026/aoc"
 	"strconv"
 	"strings"
 )
@@ -16,10 +12,13 @@ type button struct {
 	b    int64
 }
 
+type entry struct {
+	button button
+	num    int64
+}
+
 func main() {
-	_, thisFile, _, _ := runtime.Caller(0)
-	file, _ := os.ReadFile(filepath.Join(filepath.Dir(thisFile), "input.txt"))
-	buttons := strings.Split(string(file), " ")
+	buttons := strings.Split(aoc.SingleLine("demo.txt"), " ")
 	set := make(map[int64]bool)
 
 	for _, b1 := range buttons {
@@ -33,20 +32,40 @@ func main() {
 			}
 		}
 	}
+	println(sum(set))
+
+	//part 2
+	queue := make([]entry, 0)
+	seen := make(map[entry]bool)
+	set = make(map[int64]bool)
+	for _, b := range buttons {
+		queue = append(queue, entry{button: newButton(b), num: 0})
+	}
+	for ; len(queue) > 0; queue = queue[1:] {
+		c := queue[0]
+		if !seen[c] {
+			seen[c] = true
+			res := calc(c.num, c.button)
+			if res <= 9999 {
+				set[res] = true
+				for _, b := range buttons {
+					queue = append(queue, entry{button: newButton(b), num: res})
+				}
+			}
+		}
+	}
+	println(sum(set))
+}
+func sum(set map[int64]bool) int64 {
 	var sum int64 = 0
-	list := make([]int64, 0)
 	for key, _ := range set {
-		list = append(list, key)
 		sum += key
 	}
-	slices.Sort(list)
-	fmt.Printf("%v", list)
-	println(sum)
+	return sum
 }
 
 func newButton(s string) button {
-	s = strings.ReplaceAll(s, "[", "")
-	s = strings.ReplaceAll(s, "]", "")
+	s = strings.Trim(s, "[]")
 	switch {
 	case s == "bksp":
 		return button{mode: "bksp"}
@@ -77,10 +96,7 @@ func newButton(s string) button {
 func calc(num int64, b button) int64 {
 	switch b.mode {
 	case "app":
-		s := strconv.FormatInt(num, 10)
-		s = s + strconv.FormatInt(b.a, 10)
-		res, _ := strconv.Atoi(s)
-		return int64(res)
+		return num*10 + b.a
 	case "oct":
 		res, _ := strconv.Atoi(strconv.FormatInt(num, 8))
 		return int64(res)
